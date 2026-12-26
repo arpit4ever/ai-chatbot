@@ -25,9 +25,9 @@ try:
     for filename in directory.glob("*.csv"):
         df = pd.read_csv(filename)
         print(f"Loaded {filename}")
-        print(f"Columns: {df.columns.tolist()}")
-        print(f"First few rows:\n{df.head()}")
-        print(f"Total rows: {len(df)}")
+        # print(f"Columns: {df.columns.tolist()}")
+        # print(f"First few rows:\n{df.head()}")
+        # print(f"Total rows: {len(df)}")
         dataframes.append(df)
         loaded_names.append(filename)
 
@@ -58,17 +58,39 @@ if api_key:
     )
 
     # system-prompt
-    system_prompt = "Respond based on dataframes" # SystemMessage
+    system_prompt = SystemMessage(content="You are an AI assistant that responds based on the provided dataframes. Use the data to answer questions accurately. Do not make up information.")
 
-    # generate query
-    user_query = "due date of credit card ?" # HumanMessage
+    # generate queries until the user exits
+    loops = 1
+    max_loops = 1
+    while loops <= max_loops:
 
-    final_query = system_prompt + "Question: " + user_query # system-prompt + user-query
+        # Prompt the user for a question and handle exit commands
+        # If the user types "exit" or "end", break the loop and exit the chat
+        user_query = input(f"Question ({loops} of {max_loops}): ").strip()
+        if user_query.lower() in {"exit", "end"}:
+            print("Exiting chat...")
+            break
+        # Otherwise, proceed to generate the final query and get the AI response
 
-    # agent-call
-    response = agent.invoke(final_query)
-    print(f"Question: {user_query}")
-    print(f"AI response: {response['output']}")
+        # Combine the system prompt and user query to form the final query
+        # This ensures the AI has context from the system prompt and the user's question
+        # The final query is then passed to the agent for processing
+        final_query = system_prompt + "Question: " + user_query
+
+        # The agent processes the final query and generates a response
+        response = agent.invoke(final_query)
+
+        # Print the AI's response to the user
+        # Include the user's question for context
+        print(f"User query: {user_query}")
+        print(f"AI response: \n {response['output']}\n\n")
+
+        # End of the loop iteration, decrement max_loops and check if we should continue
+        loops += 1
+        if loops == max_loops + 1:
+            print("Maximum number of questions reached.")
+
 
 else:
     print(f"Missing API key")
