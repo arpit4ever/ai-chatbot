@@ -62,7 +62,7 @@ if api_key:
 
     # generate queries until the user exits
     loops = 1
-    max_loops = 1
+    max_loops = 10
     while loops <= max_loops:
 
         # Prompt the user for a question and handle exit commands
