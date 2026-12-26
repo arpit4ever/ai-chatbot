@@ -1,0 +1,15 @@
+
+# Environment files
+.env
+.env*
+
+
+# Virtual Environment
+venv
+
+# Python specific
+
+
+# Agents & Claude files
+.agents/*
+.claude/*
