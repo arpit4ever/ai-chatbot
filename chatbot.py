@@ -17,14 +17,19 @@ openrouter_chat_model = os.getenv("OPENROUTER_CHAT_MODEL", 'openrouter/free')
 dataframes = []
 loaded_names = []
 directory = Path("sample_csv")
-print(f"director: {directory}")
-print(f"file dir: {directory.glob("*.csv")}")
+# print(f"director: {directory}")
+# print(f"file dir: {directory.glob("*.csv")}")
 csv_files = list(directory.glob("*.csv"))
+
+if not csv_files:
+    print("No CSV files found in the sample_csv directory. Exiting chat...")
+    sys.exit()
+print(f"Loading CSV files from {directory}")
 
 try:
     for filename in directory.glob("*.csv"):
         df = pd.read_csv(filename)
-        print(f"Loaded {filename}")
+        print(f"\tLoaded {filename} successfully with {len(df)} rows")
         # print(f"Columns: {df.columns.tolist()}")
         # print(f"First few rows:\n{df.head()}")
         # print(f"Total rows: {len(df)}")
@@ -37,7 +42,6 @@ except Exception as e:
 
 # Start Chat
 if api_key:
-    print(f"API key present")
 
     # OpenAPI connection
     # ref: https://docs.langchain.com/oss/python/integrations/chat/openai
@@ -67,30 +71,34 @@ if api_key:
 
         # Prompt the user for a question and handle exit commands
         # If the user types "exit" or "end", break the loop and exit the chat
+        print(f"Type 'exit' or 'end' to quit.")
         user_query = input(f"Question ({loops} of {max_loops}): ").strip()
         if user_query.lower() in {"exit", "end"}:
             print("Exiting chat...")
             break
-        # Otherwise, proceed to generate the final query and get the AI response
 
         # Combine the system prompt and user query to form the final query
         # This ensures the AI has context from the system prompt and the user's question
         # The final query is then passed to the agent for processing
-        final_query = system_prompt + "Question: " + user_query
+        final_query = system_prompt.content + "Question: " + user_query
 
-        # The agent processes the final query and generates a response
-        response = agent.invoke(final_query)
+        try:
+            # The agent processes the final query and generates a response
+            response = agent.invoke(final_query)
 
-        # Print the AI's response to the user
-        # Include the user's question for context
-        print(f"User query: {user_query}")
-        print(f"AI response: \n {response['output']}\n\n")
+            # Print the AI's response to the user
+            # Include the user's question for context
+            print(f"User query: {user_query}")
+            print(f"AI response: \n {response['output']}\n\n")
+        except Exception as e:
+            print(f"Error occurred: {e}")
 
-        # End of the loop iteration, decrement max_loops and check if we should continue
+        # End of the loop iteration, increment loops and check if we should continue
         loops += 1
         if loops == max_loops + 1:
             print("Maximum number of questions reached.")
 
 
 else:
-    print(f"Missing API key")
+    print(f"\nMissing API key. Please set the API key in the environment variables. Exiting chat...")
+    sys.exit()
