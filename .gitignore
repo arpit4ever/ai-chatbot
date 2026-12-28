@@ -1,0 +1,10 @@
+
+# Environment files
+.env
+
+# Virtual Environment
+venv
+
+# Agents & Claude files
+.agents/*
+.claude/*

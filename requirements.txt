@@ -1,0 +1,9 @@
+python-dotenv
+streamlit
+pandas
+numpy
+# langchain
+langchain-openai
+langchain-experimental
+# openai
+tabulate
